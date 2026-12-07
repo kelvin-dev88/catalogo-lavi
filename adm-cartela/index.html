@@ -47,7 +47,7 @@ details.datas{max-width:560px;margin:10px auto 6px;font-size:14px}
 details.datas summary{display:inline-block;cursor:pointer;color:var(--ouro);border:1px solid var(--ouro);border-radius:22px;padding:8px 18px;font-size:15px;background:var(--claro);list-style:none}
 details.datas summary::-webkit-details-marker{display:none}
 details.datas[open] summary{background:var(--ouro);color:#fff}
-#resumo{font-size:15px;color:var(--ouro);font-weight:bold;min-height:20px;margin:8px 0 2px}
+#resumo{white-space:pre-line;font-size:15px;color:var(--ouro);font-weight:bold;min-height:20px;margin:8px 0 2px}
 .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .dg label{display:block;font-size:12px;text-align:left}
 .dg input{margin:2px 0 0;padding:8px;font-size:14px}
@@ -95,12 +95,13 @@ details.datas[open] summary{background:var(--ouro);color:#fff}
   <img class="logo" alt="Lavi Perfumes">
   <h1>Cartela do sorteio</h1>
   <div class="frase">Sua essência está aqui.</div>
-  <details class="datas"><summary>📅 Datas do sorteio (opcional)</summary>
+  <details class="datas"><summary>📅 Datas e prêmio do sorteio (opcional)</summary>
     <div class="dg">
       <label>Início<input type="date" id="d_ini"></label>
       <label>Encerramento<input type="date" id="d_fim"></label>
       <label>Sorteio<input type="date" id="d_sorteio"></label>
     </div>
+    <label style="display:block;text-align:left;font-size:12px;margin-top:10px">O que será sorteado<input id="premio" maxlength="60" placeholder="ex.: Perfume Árabe 100 ml" autocomplete="off"></label>
   </details>
   <div id="resumo"></div>
   <div id="cont"></div>
@@ -190,16 +191,20 @@ try { if (sessionStorage.getItem('lavi_ok')) liberar(); } catch (e) {}
 let d = {}, h = [], atual = 0;
 try { d = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) {}
 try { h = JSON.parse(localStorage.getItem(CHAVE + '_h')) || []; } catch (e) {}
-let meta = { ini: '', fim: '', sorteio: '', atual: '', bkp: '', mud: 0 };
+let meta = { ini: '', fim: '', sorteio: '', premio: '', atual: '', bkp: '', mud: 0 };
 try { Object.assign(meta, JSON.parse(localStorage.getItem(CHAVE + '_m')) || {}); } catch (e) {}
 const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); localStorage.setItem(CHAVE + '_h', JSON.stringify(h)); localStorage.setItem(CHAVE + '_m', JSON.stringify(meta)); } catch (e) {} };
 const marca = () => { meta.atual = new Date().toISOString(); meta.mud = (meta.mud || 0) + 1; };
 const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 const fmtD = s => s ? s.split('-').reverse().slice(0, 2).join('/') : '';
 const fmtDH = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'); };
-const pintaResumo = () => { $('#resumo').textContent = [['Início', meta.ini], ['Encerramento', meta.fim], ['Sorteio', meta.sorteio]].filter(p => p[1]).map(p => p[0] + ' ' + fmtD(p[1])).join(' · '); };
-const setDatas = () => { ['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).value = meta[k] || ''; }); pintaResumo(); };
+const pintaResumo = () => {
+  const ds = [['Início', meta.ini], ['Encerramento', meta.fim], ['Sorteio', meta.sorteio]].filter(p => p[1]).map(p => p[0] + ' ' + fmtD(p[1])).join(' · ');
+  $('#resumo').textContent = ds + (meta.premio ? (ds ? '\n' : '') + 'Prêmio: ' + meta.premio : '');
+};
+const setDatas = () => { ['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).value = meta[k] || ''; }); $('#premio').value = meta.premio || ''; pintaResumo(); };
 ['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).onchange = e => { meta[k] = e.target.value; salva(); pintaResumo(); }; });
+$('#premio').oninput = e => { meta.premio = e.target.value.trim(); salva(); pintaResumo(); };
 setDatas();
 
 /* ---------- cartela ---------- */
@@ -282,7 +287,7 @@ $('#busca').oninput = e => {
 /* ---------- imagem da cartela ---------- */
 $('#gerar').onclick = async () => {
   try { await Promise.all([document.fonts.load('46px Lora'), document.fonts.load('italic 32px Lora')]); } catch (e) {}
-  const F = 'Lora,Georgia,serif', W = 1080, H = 1490, c = document.createElement('canvas');
+  const ex = meta.premio ? 46 : 0, F = 'Lora,Georgia,serif', W = 1080, H = 1490 + ex, c = document.createElement('canvas');
   c.width = W; c.height = H;
   const x = c.getContext('2d');
   x.fillStyle = '#EDE4D5'; x.fillRect(0, 0, W, H);
@@ -294,7 +299,8 @@ $('#gerar').onclick = async () => {
   const datas = [['Início', meta.ini], ['Encerramento', meta.fim], ['Sorteio', meta.sorteio]].filter(p => p[1]).map(p => p[0] + ' ' + fmtD(p[1])).join('  ·  ');
   x.font = '28px ' + F;
   if (datas) x.fillText(datas, W / 2, 392);
-  const C = 84, G = 6, x0 = (W - 10 * C - 9 * G) / 2, y0 = 430;
+  if (meta.premio) { const t = 'Prêmio: ' + meta.premio; x.font = '32px ' + F; ajustaFonte(x, t, 32, F, 960); x.fillText(t, W / 2, 436); }
+  const C = 84, G = 6, x0 = (W - 10 * C - 9 * G) / 2, y0 = 430 + ex;
   x.font = '34px ' + F;
   for (let n = 1; n <= TOTAL; n++) {
     const i = n - 1, px = x0 + (i % 10) * (C + G), py = y0 + Math.floor(i / 10) * (C + G), t = !!d[n];
@@ -310,13 +316,15 @@ $('#gerar').onclick = async () => {
     }
   }
   x.fillStyle = '#8F6A2E'; x.font = '26px ' + F;
-  x.fillText('Números riscados já foram escolhidos', W / 2, 1362);
+  x.fillText('Números riscados já foram escolhidos', W / 2, 1362 + ex);
   const up = meta.atual ? 'Atualizada em ' + fmtDH(meta.atual) + '  ·  ' : '';
-  x.fillText(up + '@lavi_fragrancias', W / 2, 1402);
+  x.fillText(up + '@lavi_fragrancias', W / 2, 1402 + ex);
   x.font = 'italic 32px ' + F;
-  x.fillText('Sua essência está aqui.', W / 2, 1448);
+  x.fillText('Sua essência está aqui.', W / 2, 1448 + ex);
   exibe(c, 'cartela-lavi.png');
 };
+
+function ajustaFonte(x, t, tam, F, maxW) { while (x.measureText(t).width > maxW && tam > 18) { tam--; x.font = tam + 'px ' + F; } }
 
 function exibe(c, nomeArq) {
   const url = c.toDataURL('image/png');            // data URL funciona mesmo em visualizadores restritos
@@ -347,6 +355,7 @@ async function imagemResultado(n, nome) {
   x.fillStyle = '#8F6A2E'; x.font = '200px ' + F; x.fillText(n, W / 2, 718);
   x.font = '56px ' + F; x.fillText('Parabéns, ' + nome.trim().split(/\s+/)[0] + '!', W / 2, 1020);
   if (meta.sorteio) { x.font = '30px ' + F; x.fillText('Sorteio de ' + fmtD(meta.sorteio), W / 2, 1085); }
+  if (meta.premio) { const t = 'Prêmio: ' + meta.premio; x.font = '30px ' + F; ajustaFonte(x, t, 30, F, 960); x.fillText(t, W / 2, 1160); }
   x.font = '28px ' + F; x.fillText('@lavi_fragrancias', W / 2, 1235);
   x.font = 'italic 32px ' + F; x.fillText('Sua essência está aqui.', W / 2, 1288);
   exibe(c, 'resultado-sorteio-lavi.png');
@@ -377,7 +386,7 @@ $('#arq').onchange = e => {
       if (!Object.keys(nd).length && !nh.length) throw new Error('vazio');
       if (!(await confirma('Restaurar ' + Object.keys(nd).length + ' número(s) deste arquivo? Isso substitui a cartela atual.'))) return;
       d = nd; h = nh;
-      ['ini', 'fim', 'sorteio', 'atual'].forEach(k => { meta[k] = j.meta && typeof j.meta[k] === 'string' ? j.meta[k] : ''; });
+      ['ini', 'fim', 'sorteio', 'premio', 'atual'].forEach(k => { meta[k] = j.meta && typeof j.meta[k] === 'string' ? j.meta[k] : ''; });
       meta.mud = 0; salva(); setDatas(); pinta();
     } catch (err) { confirma('Arquivo inválido. Escolha uma cópia baixada por esta página.', '', true); }
   };
@@ -438,7 +447,7 @@ function fim(n) {
 
 $('#limpar').onclick = async () => {
   if (await confirma('Isso apaga TODOS os números, as datas e o histórico do sorteio. Para confirmar, digite LIMPAR:', 'LIMPAR')) {
-    d = {}; h = []; meta.ini = meta.fim = meta.sorteio = ''; marca(); salva(); setDatas();
+    d = {}; h = []; meta.ini = meta.fim = meta.sorteio = meta.premio = ''; marca(); salva(); setDatas();
     $('#roleta').textContent = '?'; $('#vencedor').textContent = '';
     pinta();
   }
