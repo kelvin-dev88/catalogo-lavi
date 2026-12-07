@@ -44,31 +44,37 @@ input{width:100%;padding:11px;margin:6px 0 10px;border:1px solid var(--ouro);bor
 @keyframes tr{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .frase{font-style:italic;color:var(--ouro);font-size:15px;margin-bottom:10px}
 details.datas{max-width:560px;margin:10px auto 6px;font-size:14px}
-details.datas summary{cursor:pointer;color:var(--ouro)}
+details.datas summary{display:inline-block;cursor:pointer;color:var(--ouro);border:1px solid var(--ouro);border-radius:22px;padding:8px 18px;font-size:15px;background:var(--claro);list-style:none}
+details.datas summary::-webkit-details-marker{display:none}
+details.datas[open] summary{background:var(--ouro);color:#fff}
+#resumo{font-size:15px;color:var(--ouro);font-weight:bold;min-height:20px;margin:8px 0 2px}
 .dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .dg label{display:block;font-size:12px;text-align:left}
 .dg input{margin:2px 0 0;padding:8px;font-size:14px}
 #barra{max-width:300px;height:8px;border-radius:6px;background:rgba(143,106,46,.2);margin:6px auto 4px;overflow:hidden}
 #prog{display:block;height:100%;width:0;background:var(--ouro);transition:width .4s}
-#atual{font-size:12px;opacity:.8;min-height:16px;margin-bottom:6px}
+#atual{font-size:13px;opacity:.9;min-height:16px;margin-bottom:6px}
 .leg{display:flex;gap:18px;justify-content:center;font-size:13px;margin:4px 0 12px}
 .q{display:inline-block;width:14px;height:14px;border:1px solid var(--ouro);border-radius:3px;background:var(--claro);vertical-align:-2px;margin-right:5px}
 .q.x{background:var(--ouro)}
 .peq{font-size:14px;padding:9px 18px}
 .nota{font-size:12px;opacity:.8;margin:8px 0 0}
 @media(max-width:480px){#grade{grid-template-columns:repeat(5,1fr);gap:7px}#grade button{font-size:20px}.dg{grid-template-columns:1fr}}
-/* aviso depois da chave */
-#aviso{max-width:560px;margin:0 auto 14px;padding:10px 14px;border:1px solid var(--ouro);border-radius:12px;background:var(--claro);font-size:14px;transition:opacity .8s}
-#aviso a{color:var(--ouro);font-weight:bold;white-space:nowrap}
-#aviso.some{opacity:0}
-#aviso .seta{display:inline-block;animation:pula 1s infinite}
-@keyframes pula{50%{transform:translateY(4px)}}
+#tela-bloqueio[hidden]{display:none}
+#ok{margin-top:6px;font-size:16px;color:var(--ouro);animation:pop .55s ease-out}
+#ok b{display:block;font-size:21px;margin-bottom:2px}
+@keyframes pop{0%{transform:translateY(10px) scale(.9);opacity:0}60%{transform:translateY(-4px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+#res{max-width:560px;margin:6px auto 0;text-align:left;font-size:14px}
+#res button{display:block;width:100%;text-align:left;background:var(--claro);border:1px solid var(--ouro);color:var(--esc);border-radius:8px;padding:10px;margin-bottom:6px;font-size:15px}
+.lnk{background:none;border:0;color:var(--ouro);text-decoration:underline;padding:0 0 0 6px;font-size:inherit}
 /* painel do sorteio */
-#sorteio{max-width:560px;margin:34px auto 0;padding:24px 16px;border-top:1px solid var(--ouro)}
-#roleta{width:150px;height:150px;margin:14px auto;border:3px solid var(--ouro);border-radius:50%;background:var(--claro);color:var(--ouro);font-size:64px;display:flex;align-items:center;justify-content:center}
-#vencedor{min-height:60px;margin-bottom:12px;font-size:18px}
+#sorteio{max-width:620px;margin:40px auto 0;padding:34px 16px;border-top:1px solid var(--ouro)}
+#sorteio h2{font-size:22px;margin-bottom:12px}
+#sortear{font-size:20px;padding:16px 50px}
+#roleta{width:200px;height:200px;margin:20px auto;border:4px solid var(--ouro);border-radius:50%;background:var(--claro);color:var(--ouro);font-size:86px;display:flex;align-items:center;justify-content:center}
+#vencedor{min-height:84px;margin-bottom:18px;font-size:22px}
 #vencedor div{margin-bottom:10px}
-#hist{text-align:left;max-width:380px;margin:18px auto 0;font-size:14px;padding-left:22px}
+#hist{text-align:left;max-width:380px;margin:22px auto 0;font-size:16px;padding-left:24px}
 #limpar{margin-top:18px;font-size:14px;padding:9px 20px}
 </style>
 </head>
@@ -81,41 +87,45 @@ details.datas summary{cursor:pointer;color:var(--ouro)}
     <input type="password" id="chave" inputmode="numeric" placeholder="••••" autocomplete="off">
     <div id="mensagem"></div>
     <button class="btn" id="entrar">Entrar</button>
+    <div id="ok" hidden><b>✓ Acesso liberado</b>Abrindo a cartela…</div>
   </div>
 </div>
 
 <div id="conteudo-protegido" hidden>
-  <div id="aviso" hidden>✓ Acesso liberado. A cartela está logo abaixo; role a página para ver tudo.<br><a href="#sorteio">Ir para o sorteio <span class="seta">↓</span></a></div>
   <img class="logo" alt="Lavi Perfumes">
   <h1>Cartela do sorteio</h1>
   <div class="frase">Sua essência está aqui.</div>
-  <details class="datas"><summary>Datas do sorteio (opcional)</summary>
+  <details class="datas"><summary>📅 Datas do sorteio (opcional)</summary>
     <div class="dg">
       <label>Início<input type="date" id="d_ini"></label>
       <label>Encerramento<input type="date" id="d_fim"></label>
       <label>Sorteio<input type="date" id="d_sorteio"></label>
     </div>
   </details>
+  <div id="resumo"></div>
   <div id="cont"></div>
   <div id="barra"><i id="prog"></i></div>
   <div id="atual"></div>
   <div class="leg"><span><i class="q"></i>Disponível</span><span><i class="q x"></i>Escolhido</span></div>
-  <button class="btn" id="gerar">Gerar imagem</button>
+  <input id="busca" placeholder="🔎 Buscar por nome, número ou WhatsApp" autocomplete="off" style="max-width:560px;margin:16px auto 0;display:block">
+  <div id="res"></div>
   <div id="grade"></div>
-
-  <section id="sorteio">
-    <h2>Sorteio</h2>
-    <div id="sinfo" style="font-size:14px"></div>
-    <div id="roleta">?</div>
-    <div id="vencedor"></div>
-    <button class="btn" id="sortear">Sortear</button>
-    <ol id="hist"></ol>
-    <div class="linha" style="margin-top:26px">
+    <div class="linha" style="margin-top:8px"><button class="btn" id="gerar">Gerar imagem</button></div>
+    <div class="linha" style="margin-top:12px">
       <button class="btn sec peq" id="bkp">Baixar cópia de segurança</button>
       <button class="btn sec peq" id="rest">Restaurar cópia</button>
       <input type="file" id="arq" accept=".json,application/json" hidden>
     </div>
+    <p class="nota" id="bkpinfo"></p>
     <p class="nota">A cópia tem nomes e telefones: guarde só com você e nunca envie para o GitHub.</p>
+
+  <section id="sorteio">
+    <h2>Sorteio</h2>
+    <div id="sinfo" style="font-size:16px"></div>
+    <div id="roleta">?</div>
+    <div id="vencedor"></div>
+    <button class="btn" id="sortear">Sortear</button>
+    <ol id="hist"></ol>
     <button class="btn sec" id="limpar">Limpar cartela</button>
   </section>
 </div>
@@ -132,6 +142,12 @@ details.datas summary{cursor:pointer;color:var(--ouro)}
     <p id="quem"></p>
     <div class="linha"><button class="btn sec" id="liberar">Liberar número</button><button class="btn" data-fechar>Fechar</button></div>
   </div>
+</dialog>
+
+<dialog id="cfm">
+  <p id="cfm_t" style="margin:0 0 8px"></p>
+  <input id="cfm_i" autocomplete="off" hidden>
+  <div class="linha"><button class="btn" id="cfm_ok">Confirmar</button><button class="btn sec" id="cfm_no">Cancelar</button></div>
 </dialog>
 
 <dialog id="prev">
@@ -157,10 +173,9 @@ function liberar() { $('#tela-bloqueio').hidden = true; $('#conteudo-protegido')
 function entrar() {
   if ($('#chave').value === CHAVE_ACESSO) {
     try { sessionStorage.setItem('lavi_ok', '1'); } catch (e) {}
-    liberar(); window.scrollTo(0, 0);
-    const av = $('#aviso'); av.hidden = false; av.classList.remove('some');
-    setTimeout(() => av.classList.add('some'), 7000);
-    setTimeout(() => av.hidden = true, 8000);
+    $('#chave').disabled = true; $('#entrar').hidden = true; $('#mensagem').textContent = '';
+    $('#ok').hidden = false;                                   // aviso logo abaixo da caixa da senha
+    setTimeout(() => { liberar(); window.scrollTo(0, 0); }, 1800);
   } else {
     $('#mensagem').textContent = 'Chave incorreta!';
     $('#cx').classList.remove('erro'); void $('#cx').offsetWidth; $('#cx').classList.add('erro');
@@ -175,14 +190,16 @@ try { if (sessionStorage.getItem('lavi_ok')) liberar(); } catch (e) {}
 let d = {}, h = [], atual = 0;
 try { d = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) {}
 try { h = JSON.parse(localStorage.getItem(CHAVE + '_h')) || []; } catch (e) {}
-let meta = { ini: '', fim: '', sorteio: '', atual: '' };
+let meta = { ini: '', fim: '', sorteio: '', atual: '', bkp: '', mud: 0 };
 try { Object.assign(meta, JSON.parse(localStorage.getItem(CHAVE + '_m')) || {}); } catch (e) {}
 const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); localStorage.setItem(CHAVE + '_h', JSON.stringify(h)); localStorage.setItem(CHAVE + '_m', JSON.stringify(meta)); } catch (e) {} };
-const marca = () => { meta.atual = new Date().toISOString(); };
+const marca = () => { meta.atual = new Date().toISOString(); meta.mud = (meta.mud || 0) + 1; };
+const norm = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 const fmtD = s => s ? s.split('-').reverse().slice(0, 2).join('/') : '';
 const fmtDH = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', ' às'); };
-const setDatas = () => ['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).value = meta[k] || ''; });
-['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).onchange = e => { meta[k] = e.target.value; salva(); }; });
+const pintaResumo = () => { $('#resumo').textContent = [['Início', meta.ini], ['Encerramento', meta.fim], ['Sorteio', meta.sorteio]].filter(p => p[1]).map(p => p[0] + ' ' + fmtD(p[1])).join(' · '); };
+const setDatas = () => { ['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).value = meta[k] || ''; }); pintaResumo(); };
+['ini', 'fim', 'sorteio'].forEach(k => { $('#d_' + k).onchange = e => { meta[k] = e.target.value; salva(); pintaResumo(); }; });
 setDatas();
 
 /* ---------- cartela ---------- */
@@ -199,6 +216,9 @@ function pinta() {
   $('#cont').textContent = qtd + ' de ' + TOTAL + ' números escolhidos';
   $('#prog').style.width = qtd / TOTAL * 100 + '%';
   $('#atual').textContent = meta.atual ? 'Última atualização: ' + fmtDH(meta.atual) : '';
+  const bi = $('#bkpinfo');
+  bi.textContent = (meta.bkp ? 'Última cópia: ' + fmtDH(meta.bkp) : 'Nenhuma cópia baixada ainda') + (meta.mud ? ' · ' + meta.mud + ' alteração(ões) desde então' : '') + (meta.mud >= 5 ? ' ⚠ baixe uma nova cópia' : '');
+  bi.style.color = meta.mud >= 5 ? '#a33' : '';
   pintaSorteio();
 }
 
@@ -211,21 +231,53 @@ function abre(n) {
   $('#dlg').showModal();
 }
 
-$('#salvar').onclick = () => {
+$('#salvar').onclick = async () => {
   const nome = $('#nome').value.trim(), zap = $('#zap').value.trim(), dig = zap.replace(/\D/g, '');
   if (nome.split(/\s+/).length < 2) return $('#msg').textContent = 'Digite nome e sobrenome.';
   if (dig.length < 10 || dig.length > 13) return $('#msg').textContent = 'Digite o WhatsApp com DDD.';
-  const outro = Object.keys(d).find(k => d[k].zap.replace(/\D/g, '').slice(-11) === dig.slice(-11));
-  if (outro && !confirm('Este WhatsApp já tem o número ' + outro + '. Reservar mesmo assim?')) return;
+  const outro = Object.keys(d).find(k => digs(d[k].zap).slice(-11) === dig.slice(-11));
+  if (outro) return $('#msg').textContent = 'Este WhatsApp já tem o número ' + outro + '. Só é permitido um número por pessoa.';
+  const igual = Object.keys(d).find(k => norm(d[k].nome) === norm(nome));
+  if (igual && !(await confirma('Já existe o número ' + igual + ' no nome "' + d[igual].nome + '". Reservar mesmo assim?'))) return;
   d[atual] = { nome, zap }; marca(); salva(); $('#dlg').close(); pinta();
 };
 
-$('#liberar').onclick = () => {
-  if (confirm('Liberar o número ' + atual + '?')) { delete d[atual]; marca(); salva(); $('#dlg').close(); pinta(); }
+$('#liberar').onclick = async () => {
+  if (await confirma('Liberar o número ' + atual + '?')) { delete d[atual]; marca(); salva(); $('#dlg').close(); pinta(); }
 };
 
 document.querySelectorAll('#dlg input').forEach(i => i.onfocus = () => setTimeout(() => i.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
 document.querySelectorAll('[data-fechar]').forEach(b => b.onclick = () => b.closest('dialog').close());
+
+/* ---------- confirmação dentro da página ---------- */
+function confirma(msg, palavra, soOk) {
+  return new Promise(res => {
+    const dl = $('#cfm'), inp = $('#cfm_i');
+    $('#cfm_t').textContent = msg;
+    inp.hidden = !palavra; inp.value = '';
+    $('#cfm_no').hidden = !!soOk; $('#cfm_ok').textContent = soOk ? 'OK' : 'Confirmar';
+    const fim = v => { dl.close(); res(v); };
+    $('#cfm_ok').onclick = () => { if (palavra && norm(inp.value) !== norm(palavra)) { inp.focus(); return; } fim(true); };
+    $('#cfm_no').onclick = () => fim(false);
+    dl.oncancel = () => res(false);
+    dl.showModal();
+  });
+}
+
+/* ---------- busca ---------- */
+$('#busca').oninput = e => {
+  const q = norm(e.target.value), qd = e.target.value.replace(/\D/g, ''), r = $('#res');
+  r.textContent = '';
+  if (!q) return;
+  const achou = Object.keys(d).filter(k => norm(d[k].nome).includes(q) || (qd.length >= 3 && d[k].zap.replace(/\D/g, '').includes(qd)) || k === q);
+  if (!achou.length) r.textContent = (/^\d+$/.test(q) && +q >= 1 && +q <= TOTAL) ? 'O número ' + +q + ' está livre.' : 'Nenhum resultado.';
+  achou.slice(0, 8).forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = 'Nº ' + k + ' — ' + d[k].nome;
+    b.onclick = () => abre(+k);
+    r.appendChild(b);
+  });
+};
 
 /* ---------- imagem da cartela ---------- */
 $('#gerar').onclick = async () => {
@@ -263,18 +315,42 @@ $('#gerar').onclick = async () => {
   x.fillText(up + '@lavi_fragrancias', W / 2, 1402);
   x.font = 'italic 32px ' + F;
   x.fillText('Sua essência está aqui.', W / 2, 1448);
+  exibe(c, 'cartela-lavi.png');
+};
+
+function exibe(c, nomeArq) {
   const url = c.toDataURL('image/png');            // data URL funciona mesmo em visualizadores restritos
-  $('#img').src = url; $('#baixar').href = url;
+  $('#img').src = url; $('#baixar').href = url; $('#baixar').download = nomeArq;
   $('#comp').hidden = true;
   $('#prev').showModal();
   c.toBlob(b => {
     if (!b) return;
-    const f = new File([b], 'cartela-lavi.png', { type: 'image/png' });
+    const f = new File([b], nomeArq, { type: 'image/png' });
     const pode = typeof navigator.share === 'function' && navigator.canShare && navigator.canShare({ files: [f] });
     $('#comp').hidden = !pode;
     $('#comp').onclick = () => navigator.share({ files: [f] }).catch(() => {});
   });
-};
+}
+
+async function imagemResultado(n, nome) {
+  try { await Promise.all([document.fonts.load('46px Lora'), document.fonts.load('italic 32px Lora')]); } catch (e) {}
+  const F = 'Lora,Georgia,serif', W = 1080, H = 1350, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#EDE4D5'; x.fillRect(0, 0, W, H);
+  const lh = 250, lw = lh * logoImg.naturalWidth / logoImg.naturalHeight;
+  x.drawImage(logoImg, (W - lw) / 2, 50, lw, lh);
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#8F6A2E';
+  x.font = '38px ' + F; x.fillText('RESULTADO DO SORTEIO'.split('').join(' '), W / 2, 385);
+  x.beginPath(); x.arc(W / 2, 710, 230, 0, 2 * Math.PI);
+  x.fillStyle = '#F8F3EA'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#8F6A2E'; x.stroke();
+  x.fillStyle = '#8F6A2E'; x.font = '200px ' + F; x.fillText(n, W / 2, 718);
+  x.font = '56px ' + F; x.fillText('Parabéns, ' + nome.trim().split(/\s+/)[0] + '!', W / 2, 1020);
+  if (meta.sorteio) { x.font = '30px ' + F; x.fillText('Sorteio de ' + fmtD(meta.sorteio), W / 2, 1085); }
+  x.font = '28px ' + F; x.fillText('@lavi_fragrancias', W / 2, 1235);
+  x.font = 'italic 32px ' + F; x.fillText('Sua essência está aqui.', W / 2, 1288);
+  exibe(c, 'resultado-sorteio-lavi.png');
+}
 
 /* ---------- cópia de segurança ---------- */
 $('#bkp').onclick = () => {
@@ -282,13 +358,14 @@ $('#bkp').onclick = () => {
   a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ versao: 1, d, h, meta }));
   a.download = 'backup-cartela-lavi-' + new Date().toISOString().slice(0, 10) + '.json';
   a.click();
+  meta.bkp = new Date().toISOString(); meta.mud = 0; salva(); pinta();
 };
 $('#rest').onclick = () => $('#arq').click();
 $('#arq').onchange = e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
   const r = new FileReader();
-  r.onload = () => {
+  r.onload = async () => {
     try {
       const j = JSON.parse(r.result), nd = {};
       Object.keys(j.d || {}).forEach(k => {
@@ -298,11 +375,11 @@ $('#arq').onchange = e => {
       const nh = (Array.isArray(j.h) ? j.h : []).filter(x => x && Number.isInteger(x.n) && typeof x.nome === 'string' && typeof x.zap === 'string')
         .map(x => ({ n: x.n, nome: x.nome, zap: x.zap, data: String(x.data || '') }));
       if (!Object.keys(nd).length && !nh.length) throw new Error('vazio');
-      if (!confirm('Restaurar ' + Object.keys(nd).length + ' número(s) deste arquivo? Isso substitui a cartela atual.')) return;
+      if (!(await confirma('Restaurar ' + Object.keys(nd).length + ' número(s) deste arquivo? Isso substitui a cartela atual.'))) return;
       d = nd; h = nh;
       ['ini', 'fim', 'sorteio', 'atual'].forEach(k => { meta[k] = j.meta && typeof j.meta[k] === 'string' ? j.meta[k] : ''; });
-      salva(); setDatas(); pinta();
-    } catch (err) { alert('Arquivo inválido. Escolha uma cópia baixada por esta página.'); }
+      meta.mud = 0; salva(); setDatas(); pinta();
+    } catch (err) { confirma('Arquivo inválido. Escolha uma cópia baixada por esta página.', '', true); }
   };
   r.readAsText(f);
 };
@@ -321,13 +398,13 @@ function pintaSorteio() {
   const el = Object.keys(d).filter(k => !ja.includes(k));
   $('#sinfo').textContent = el.length + ' número(s) participando' + (ja.length ? ' · ' + ja.length + ' já sorteado(s)' : '');
   $('#hist').innerHTML = '';
-  h.forEach(x => { const li = document.createElement('li'); li.textContent = 'Nº ' + x.n + ' — ' + abrev(x.nome) + ' (' + x.data + ')'; $('#hist').appendChild(li); });
+  h.forEach(x => { const li = document.createElement('li'); li.textContent = 'Nº ' + x.n + ' — ' + abrev(x.nome) + ' (' + x.data + ')'; const ib = document.createElement('button'); ib.className = 'lnk'; ib.textContent = 'gerar imagem'; ib.onclick = () => imagemResultado(x.n, x.nome); li.append(ib); $('#hist').appendChild(li); });
   return el;
 }
 
 $('#sortear').onclick = () => {
   const el = pintaSorteio();
-  if (!el.length) return alert('Não há números participando para sortear.');
+  if (!el.length) return confirma('Não há números participando para sortear.', '', true);
   const venc = el[rnd(el.length)];
   $('#sortear').disabled = true; $('#vencedor').textContent = '';
   const inicio = performance.now();
@@ -348,17 +425,20 @@ function fim(n) {
   const t1 = document.createElement('div');
   t1.textContent = abrev(p.nome) + ' · (' + dg.slice(-11, -9) + ') •••••-' + dg.slice(-4);
   const a = document.createElement('a');
-  a.className = 'btn sec'; a.target = '_blank'; a.rel = 'noopener';
+  a.className = 'btn sec peq'; a.target = '_blank'; a.rel = 'noopener';
   a.href = 'https://wa.me/' + (dg.length >= 12 ? dg : '55' + dg);
   a.textContent = 'Chamar no WhatsApp';
-  v.append(t1, a);
+  const rb = document.createElement('button');
+  rb.className = 'btn peq'; rb.textContent = 'Imagem do resultado';
+  rb.onclick = () => imagemResultado(n, p.nome);
+  const lin = document.createElement('div'); lin.className = 'linha'; lin.append(a, rb);
+  v.append(t1, lin);
   $('#sortear').disabled = false; pintaSorteio();
 }
 
-$('#limpar').onclick = () => {
-  const r = prompt('Isso apaga TODOS os números e o histórico do sorteio.\nPara confirmar, digite LIMPAR:');
-  if ((r || '').trim().toUpperCase() === 'LIMPAR') {
-    d = {}; h = []; marca(); salva();
+$('#limpar').onclick = async () => {
+  if (await confirma('Isso apaga TODOS os números, as datas e o histórico do sorteio. Para confirmar, digite LIMPAR:', 'LIMPAR')) {
+    d = {}; h = []; meta.ini = meta.fim = meta.sorteio = ''; marca(); salva(); setDatas();
     $('#roleta').textContent = '?'; $('#vencedor').textContent = '';
     pinta();
   }
